@@ -13,6 +13,7 @@ export default function useLoaderDone() {
     useEffect(() => {
         if (done) return;
         const loader = document.getElementById('page-loader');
+        if (!loader) return;
         const observer = new MutationObserver(() => {
             if (loader.classList.contains(HIDDEN_CLASS)) setDone(true);
         });

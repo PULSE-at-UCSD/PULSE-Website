@@ -1,12 +1,11 @@
 import NavBar from "../Components/NavBar";
 import Footer from "../Components/Footer";
-import BoardMemberFrame from "../Components/BoardMemberFrame";
+import BoardMemberFrame, { type BoardMember } from "../Components/BoardMemberFrame";
 import * as memberAssets from "../Assets/Board-page/members";
 
 
 export default function Boardpage() {
-    //logoCorner: "left" or "right" - which top corner of the photo the logo sits in
-    const members = [
+    const members: BoardMember[] = [
         {name:"Luke Mercado", position:"Co-President", year:"4th Year", major:"Electrical Engineering", ...memberAssets.luke, logoCorner:"right"},
         {name:"Stephen Andrae Ulla", position:"Co-President", year:"4th Year", major:"Math Computer Science", ...memberAssets.stephen, logoCorner:"left"},
         {name:"Jhynelle Dulay", position:"Internal Vice President", year:"4th Year", major:"Structural Engineering", ...memberAssets.jhynelle, logoCorner:"left"},

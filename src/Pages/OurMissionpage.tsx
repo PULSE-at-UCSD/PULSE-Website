@@ -1,6 +1,6 @@
 import Footer from "../Components/Footer"
 import NavBar from "../Components/NavBar"
-import { useState, useRef, useLayoutEffect, useEffect, useCallback} from 'react'
+import { useState, useRef, useLayoutEffect, useEffect, useCallback, type CSSProperties } from 'react'
 import gearLogo from "../Assets/pulse-logos/pulseBigStarLogo.png"
 import engagement from "../Assets/pillars-desc/Engagement.svg"
 import learning from "../Assets/pillars-desc/Learning.svg"
@@ -43,7 +43,13 @@ const STEP_DEG = 360 / PILLARS.length;  // 72
 const SWEEP_DEG = 45;                   // how far along the arc a description travels
 const DURATION_MS = 700;                // gear, exit and entry all share this
 
-function BorderGear({ className, dir, rotation }) {
+interface BorderGearProps {
+    className: string;
+    dir: number;       // 1 or -1
+    rotation: number;  // degrees
+}
+
+function BorderGear({ className, dir, rotation }: BorderGearProps) {
     return (
         <img src={gearLogo}
             alt=""
@@ -56,16 +62,16 @@ function BorderGear({ className, dir, rotation }) {
 
 export default function OurMissionpage() {
     const [step, setStep] = useState(0);
-    const [prevStep, setPrevStep] = useState(null);
+    const [prevStep, setPrevStep] = useState<number | null>(null);
     // Hint label and wiggle show until the visitor clicks for themselves.
     const [hasInteracted, setHasInteracted] = useState(false);
 
-    const gearRef = useRef(null);
-    const descRef = useRef(null);
+    const gearRef = useRef<HTMLButtonElement>(null);
+    const descRef = useRef<HTMLDivElement>(null);
     const [origin, setOrigin] = useState({ x: 500, y: -400 });
 
     const rotation = step * STEP_DEG;
-    const idx = (s) => ((s % PILLARS.length) + PILLARS.length) % PILLARS.length;
+    const idx = (s: number) => ((s % PILLARS.length) + PILLARS.length) % PILLARS.length;
 
     // The descriptions arc about the gear's centre, so measure where that centre
     // actually is rather than deriving it from the layout's height classes.
@@ -100,7 +106,7 @@ export default function OurMissionpage() {
     };
 
     // Always turn forward to reach the chosen pillar, so the gear never spins back.
-    const goToPillar = (target) => {
+    const goToPillar = (target: number) => {
         setHasInteracted(true);
         const delta = (target - idx(step) + PILLARS.length) % PILLARS.length;
         if (delta === 0) return;
@@ -198,7 +204,7 @@ export default function OurMissionpage() {
                     <div className="w-full overflow-hidden flex justify-center mb-10">
                         <div ref={descRef}
                             className="relative w-[min(100%,calc(var(--gear)*1.25))] aspect-[1968/1418]"
-                            style={{"--sweep": `${SWEEP_DEG}deg`}}>
+                            style={{"--sweep": `${SWEEP_DEG}deg`} as CSSProperties}>
                             {prevStep !== null && (
                                 <img key={`out-${prevStep}`}
                                     src={PILLARS[idx(prevStep)].src}

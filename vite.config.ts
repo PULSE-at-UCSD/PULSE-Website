@@ -1,15 +1,15 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
-import { GET as getEvents } from './api/events.js'
+import { GET as getEvents } from './api/events.ts'
 
 // Serves the Vercel function at /api/events during `npm run dev`
-function apiDevServer() {
+function apiDevServer(): Plugin {
   return {
     name: 'api-dev-server',
     configureServer(server) {
       server.middlewares.use('/api/events', async (req, res) => {
-        const response = await getEvents(new Request(new URL(req.originalUrl, 'http://localhost')));
+        const response = await getEvents(new Request(new URL(req.originalUrl ?? '/', 'http://localhost')));
         res.statusCode = response.status;
         response.headers.forEach((value, key) => res.setHeader(key, value));
         res.end(await response.text());

@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import type { CalendarEvent, EventsResponse } from '../../shared/events'
 import EventPopup from './EventPopup'
 import { todayKey, monthOf, shiftMonth, monthLabel, monthGrid, addDays, dayNumber, longDate, shortTime, eventsByDay } from './calendarDates'
 
@@ -8,7 +9,15 @@ const MAX_PER_CELL = 3;  // desktop cells show this many before "+N more"
 const glass = 'rounded-xl bg-white/70 backdrop-blur-md border-1 border-pulseOrange/30 shadow-lg';
 const navButton = 'px-3 py-1 rounded-lg cursor-pointer hover:text-pulseOrange transition-colors duration-200';
 
-function EventBlock({ event, onSelect, className = "" }) {
+type SelectEvent = (event: CalendarEvent, anchor: HTMLElement) => void;
+
+interface EventBlockProps {
+    event: CalendarEvent;
+    onSelect: SelectEvent;
+    className?: string;
+}
+
+function EventBlock({ event, onSelect, className = "" }: EventBlockProps) {
     return(
         <button type='button' onClick={(e) => { e.stopPropagation(); onSelect(event, e.currentTarget); }}
             className={`block w-full text-left rounded-md bg-pulseOrange text-white px-2 py-0.5 truncate cursor-pointer
@@ -19,17 +28,23 @@ function EventBlock({ event, onSelect, className = "" }) {
     );
 }
 
+// anchor is the clicked element; n remounts the popover per open
+interface OpenPopover {
+    event: CalendarEvent;
+    anchor: HTMLElement;
+    n: number;
+}
+
 export default function EventCalendar() {
     const today = todayKey();
     const [month, setMonth] = useState(monthOf(today));
-    const [selectedDay, setSelectedDay] = useState(null);
-    // The open popover: { event, anchor (the clicked element), n (remounts it per open) }
-    const [selected, setSelected] = useState(null);
+    const [selectedDay, setSelectedDay] = useState<string | null>(null);
+    const [selected, setSelected] = useState<OpenPopover | null>(null);
     const openCount = useRef(0);
-    const rootRef = useRef(null);
+    const rootRef = useRef<HTMLDivElement>(null);
     // Responses per month, so flipping back to a month doesn't refetch
-    const [loaded, setLoaded] = useState({});
-    const [failed, setFailed] = useState({});
+    const [loaded, setLoaded] = useState<Partial<Record<string, EventsResponse>>>({});
+    const [failed, setFailed] = useState<Partial<Record<string, boolean>>>({});
 
     const grid = useMemo(() => monthGrid(month), [month]);
     const data = loaded[month];
@@ -46,8 +61,8 @@ export default function EventCalendar() {
         });
         fetch(`/api/events?${params}`, { signal: controller.signal })
             .then((res) => {
-                if (!res.ok) throw new Error(res.status);
-                return res.json();
+                if (!res.ok) throw new Error(String(res.status));
+                return res.json() as Promise<EventsResponse>;
             })
             .then((json) => setLoaded((prev) => ({ ...prev, [month]: json })))
             .catch((err) => {
@@ -56,19 +71,19 @@ export default function EventCalendar() {
         return () => controller.abort();
     }, [month, grid, loaded]);
 
-    function goTo(newMonth) {
+    function goTo(newMonth: string) {
         setMonth(newMonth);
         selectDay(null);
         setFailed((prev) => ({ ...prev, [newMonth]: false }));  // retry on revisit
     }
 
     // The day list's rows unmount when the day changes, so close any popover on them
-    function selectDay(day) {
+    function selectDay(day: string | null) {
         setSelectedDay(day);
         setSelected(null);
     }
 
-    function selectEvent(event, anchor) {
+    function selectEvent(event: CalendarEvent, anchor: HTMLElement) {
         if (selected?.anchor === anchor) setSelected(null);
         else setSelected({ event, anchor, n: ++openCount.current });
     }

@@ -5,10 +5,17 @@ import useDismiss from './useDismiss'
 const linkStyle = 'block px-5 py-2 text-xl hover:text-pulseOrange hover:translate-x-1 transition-all duration-200';
 const barStyle = 'absolute left-0 w-full h-0.5 rounded-full bg-black';
 
-export default function MobileMenu({aboutPages = [], aboutLinks = [], joinUrl = "", className = ""}){
+interface MobileMenuProps {
+    aboutPages?: string[];
+    aboutLinks?: string[];  // same order as aboutPages
+    joinUrl?: string;
+    className?: string;
+}
+
+export default function MobileMenu({aboutPages = [], aboutLinks = [], joinUrl = "", className = ""}: MobileMenuProps){
     const [isOpen, setIsOpen] = useState(false);
     const [aboutOpen, setAboutOpen] = useState(false);
-    const menuRef = useRef(null);
+    const menuRef = useRef<HTMLDivElement>(null);
 
     const close = useCallback(() => {
         setIsOpen(false);

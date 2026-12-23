@@ -3,9 +3,9 @@
 // Each half must be wider than the screen, so short lists are repeated to fill it.
 const MIN_PER_HALF = 12;
 
-export default function ImgMarquee({imgs = []}) {
+export default function ImgMarquee({imgs = []}: {imgs?: string[]}) {
     const edgeFade = "linear-gradient(to right, transparent, black 8%, black 92%, transparent)";
-    const half = Array(Math.ceil(MIN_PER_HALF / Math.max(imgs.length, 1))).fill(imgs).flat();
+    const half = Array<string[]>(Math.ceil(MIN_PER_HALF / Math.max(imgs.length, 1))).fill(imgs).flat();
     return(
         <div className="w-full h-32 md:h-48 overflow-hidden motion-reduce:overflow-x-auto"
              style={{maskImage: edgeFade, WebkitMaskImage: edgeFade}}>

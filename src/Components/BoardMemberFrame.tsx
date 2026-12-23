@@ -1,8 +1,18 @@
 import polaroid from "../Assets/Board-page/polaroid.webp";
 
+export interface BoardMember {
+    name: string;
+    position: string;
+    year: string;
+    major: string;
+    photo: string;
+    logo: string | null;            // null for anyone without one yet
+    logoCorner: "left" | "right";   // which top corner of the photo the logo sits in
+}
+
 /*Percentages are measured from the polaroid frame (2050x2561): the photo window
   and the blank strip under it where the name is written.*/
-export default function BoardMemberFrame({member}){
+export default function BoardMemberFrame({member}: {member: BoardMember}){
     const logoSide = member.logoCorner === "left" ? "left-[0%]" : "right-[0%]";
 
     return (

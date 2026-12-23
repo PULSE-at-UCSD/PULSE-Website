@@ -20,7 +20,7 @@ const SUN_RAYS = [0, 22.5, 45, 67.5, 90, 112.5, 135, 157.5, 180].map((angle) => 
 ));
 
 // Pointed spike: base centred on the sun centre (0,0), tip at the given length
-function rayPoints(angle, length, width) {
+function rayPoints(angle: number, length: number, width: number) {
     const rad = angle * Math.PI / 180;
     const [dx, dy] = [Math.cos(rad), -Math.sin(rad)];
     const [px, py] = [-dy * width, dx * width];

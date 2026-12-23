@@ -1,11 +1,11 @@
 import {Routes, Route} from 'react-router'
-import Homepage from './Pages/Homepage.jsx'
-import OurMissionpage from './Pages/OurMissionpage.jsx'
-import Boardpage from './Pages/Boardpage.jsx'
-import Eventspage from './Pages/Eventspage.jsx'
-import NotFoundPage from './Pages/NotFoundPage.jsx'
-import usePageLoader from './Components/usePageLoader.js'
-import useScrollToTop from './Components/useScrollToTop.js'
+import Homepage from './Pages/Homepage'
+import OurMissionpage from './Pages/OurMissionpage'
+import Boardpage from './Pages/Boardpage'
+import Eventspage from './Pages/Eventspage'
+import NotFoundPage from './Pages/NotFoundPage'
+import usePageLoader from './Components/usePageLoader'
+import useScrollToTop from './Components/useScrollToTop'
 function App() {
     usePageLoader();
     useScrollToTop();

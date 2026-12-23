@@ -2,9 +2,15 @@ import { Link } from 'react-router'
 import { useState, useRef, useCallback } from 'react'
 import useDismiss from './useDismiss'
 
-export default function Dropdown({titleName = "", pages = [], links = []}){
+interface DropdownProps {
+    titleName?: string;
+    pages?: string[];
+    links?: string[];  // same order as pages
+}
+
+export default function Dropdown({titleName = "", pages = [], links = []}: DropdownProps){
     const [isOpen, setIsOpen] = useState(false);
-    const dropdownRef = useRef(null);
+    const dropdownRef = useRef<HTMLDivElement>(null);
     // Only open on hover for devices that actually hover, so touch taps don't fight the click toggle
     const canHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
 

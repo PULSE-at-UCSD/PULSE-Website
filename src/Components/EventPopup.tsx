@@ -1,4 +1,5 @@
-import { useRef, useState, useLayoutEffect, useCallback } from 'react'
+import { useRef, useState, useLayoutEffect, useCallback, type RefObject } from 'react'
+import type { CalendarEvent } from '../../shared/events'
 import useDismiss from './useDismiss'
 import { eventWhen } from './calendarDates'
 
@@ -6,7 +7,7 @@ const GAP = 8;          // px between the popover and what it points at
 const GRID_WIDTH = 320; // popover width beside a grid cell
 
 // Turns bare URLs in the description into links
-function Linkified({ text }) {
+function Linkified({ text }: { text: string }) {
     return text.split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
         i % 2 === 1
             ? <a key={i} href={part} target="_blank" rel="noreferrer" className='text-pulseOrange underline break-all'>{part}</a>
@@ -14,15 +15,23 @@ function Linkified({ text }) {
     );
 }
 
+interface EventPopupProps {
+    event: CalendarEvent;
+    anchor: HTMLElement;
+    container: RefObject<HTMLElement | null>;
+    onClose: () => void;
+}
+
 // Event details anchored to the clicked event: beside its day cell when it's in
 // the month grid (flipping left near the edge), otherwise directly below it.
 // Positioned inside `container`, so it scrolls along with the event.
-export default function EventPopup({ event, anchor, container, onClose }) {
-    const panelRef = useRef(null);
+export default function EventPopup({ event, anchor, container, onClose }: EventPopupProps) {
+    const panelRef = useRef<HTMLDivElement>(null);
     const [pos, setPos] = useState({ top: 0, left: 0, width: GRID_WIDTH });
 
     useLayoutEffect(() => {
         function place() {
+            if (!container.current || !panelRef.current) return;
             const box = container.current.getBoundingClientRect();
             const target = anchor.getBoundingClientRect();
             const cell = anchor.closest('[data-day]');
@@ -47,8 +56,8 @@ export default function EventPopup({ event, anchor, container, onClose }) {
 
     // Clicks on the anchor are left to its own handler, so clicking it again toggles.
     // Escape still closes while the anchor has focus (it does right after clicking it).
-    const dismiss = useCallback((e) => {
-        if (e.type === 'mousedown' && anchor.contains(e.target)) return;
+    const dismiss = useCallback((e: MouseEvent | KeyboardEvent) => {
+        if (e.type === 'mousedown' && anchor.contains(e.target as Node)) return;
         if (e.type === 'keydown') anchor.focus();
         onClose();
     }, [anchor, onClose]);

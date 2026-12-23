@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, type MouseEvent } from 'react'
 import useDismiss from './useDismiss'
 
 interface DropdownProps {
@@ -14,8 +14,10 @@ export default function Dropdown({titleName = "", pages = [], links = []}: Dropd
     // Only open on hover for devices that actually hover, so touch taps don't fight the click toggle
     const canHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
 
-    function toggleIsOpen() {
-        setIsOpen((prev) => !prev);
+    function handleClick(e: MouseEvent) {
+        // Hover already opened the menu, so a mouse click keeps it open. Keyboard clicks (detail 0) still toggle.
+        if (canHover && e.detail > 0) setIsOpen(true);
+        else setIsOpen((prev) => !prev);
     }
 
     useDismiss(dropdownRef, isOpen, useCallback(() => setIsOpen(false), []));
@@ -26,7 +28,7 @@ export default function Dropdown({titleName = "", pages = [], links = []}: Dropd
             onMouseLeave={canHover ? () => setIsOpen(false) : undefined}
             // Close once keyboard focus tabs out of the menu
             onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsOpen(false); }}>
-            <button type='button' aria-expanded={isOpen} onClick={toggleIsOpen}
+            <button type='button' aria-expanded={isOpen} onClick={handleClick}
                 className={`cursor-pointer duration-200 ${isOpen ? 'text-pulseOrange' : 'hover:text-gray-600'}`}>{titleName}</button>
             {/* before: element bridges the gap so hover isn't lost moving down to the menu.
                 invisible keeps the closed menu's links out of the tab order */}

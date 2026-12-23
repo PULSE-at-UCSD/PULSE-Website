@@ -7,7 +7,7 @@ const MAX_EVENTS = 3;
 const LOOKAHEAD_MS = 60 * 24 * 60 * 60 * 1000;  // stays under the API's 62-day cap
 const HOUR_MS = 60 * 60 * 1000;
 
-const card = 'w-full md:w-80 p-6 rounded-xl bg-white/70 backdrop-blur-md border-1 border-pulseOrange/30 shadow-lg text-pulseBlue';
+const card = 'w-full md:w-80 p-6 rounded-xl bg-white/70 backdrop-blur-md border-1 border-pulseOrange/30 shadow-lg text-pulseBlue wrap-anywhere';
 
 function hasEnded(event: CalendarEvent, now: Date) {
     // All-day ends are exclusive "YYYY-MM-DD" dates

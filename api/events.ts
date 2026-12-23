@@ -45,18 +45,39 @@ function toCalendarEvent(item: GoogleEvent): CalendarEvent | null {
     };
 }
 
-// Google descriptions are HTML; flatten to plain text, keeping line breaks
+const ENTITIES: Record<string, string> = {
+    amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ",
+    lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”",
+    ndash: "–", mdash: "—", hellip: "…", bull: "•", middot: "·",
+    ntilde: "ñ", Ntilde: "Ñ", eacute: "é", Eacute: "É",
+};
+
+// Unknown or invalid entities are left as written
+function decodeEntity(entity: string, name: string) {
+    if (!name.startsWith("#")) return ENTITIES[name] ?? entity;
+    const code = /^#x/i.test(name) ? parseInt(name.slice(2), 16) : Number(name.slice(1));
+    if (!(code > 0 && code <= 0x10ffff)) return entity;
+    return code === 160 ? " " : String.fromCodePoint(code);
+}
+
+// Keeps a link's address: "sign up here (https://...)", or just the text if it already shows it
+function flattenLink(_tag: string, _quote: string, href: string, content: string) {
+    const text = content.replace(/<[^>]+>/g, "").trim();
+    const bare = (url: string) => url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+    if (!/^https?:\/\//i.test(href)) return content;
+    if (!text || bare(text) === bare(href)) return href;
+    return `${text} (${href})`;
+}
+
+// Google descriptions are HTML; flatten to plain text, keeping line breaks and links
 function toPlainText(html = "") {
     return html
+        .replace(/<a\s[^>]*?\bhref\s*=\s*(["'])(.*?)\1[^>]*>(.*?)<\/a>/gis, flattenLink)
         .replace(/<br\s*\/?>/gi, "\n")
         .replace(/<\/(p|div|li)>/gi, "\n")
         .replace(/<[^>]+>/g, "")
-        .replace(/&nbsp;/g, " ")
-        .replace(/&amp;/g, "&")
-        .replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">")
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
+        // One pass, so text like "&amp;lt;" is only decoded once
+        .replace(/&(#\d+|#x[\da-f]+|[a-z]+);/gi, decodeEntity)
         .trim();
 }
 
